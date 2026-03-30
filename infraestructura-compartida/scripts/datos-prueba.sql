@@ -1,0 +1,5 @@
+-- Plantilla vacia para datos de prueba.
+--
+-- Este repositorio se mantiene sin logica funcional ni datos de dominio.
+-- Si un equipo necesita datos de trabajo, debe crearlos en su propio repositorio
+-- o en scripts locales fuera de esta base comun.

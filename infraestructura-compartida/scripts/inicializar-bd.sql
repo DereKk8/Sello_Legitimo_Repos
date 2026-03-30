@@ -1,0 +1,4 @@
+-- Plantilla vacia para inicializacion de base de datos.
+--
+-- Este repositorio no define esquema ni objetos de dominio.
+-- Los equipos deben mantener migraciones o DDL en sus propios servicios.

@@ -1,0 +1,37 @@
+{
+  "name": "Sello Legítimo — Infraestructura Compartida",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "workspace-dev",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "shutdownAction": "stopCompose",
+  "runServices": ["workspace-dev", "postgresql", "redis", "rabbitmq", "adminer"],
+  "features": {
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "8.0"
+    },
+    "ghcr.io/devcontainers/features/git:1": {}
+  },
+  "containerEnv": {
+    "DOTNET_USE_POLLING_FILE_WATCHER": "1",
+    "ASPNETCORE_ENVIRONMENT": "Development"
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csharp",
+        "ms-dotnettools.csdevkit",
+        "ms-azuretools.vscode-docker",
+        "ms-vsliveshare.vsliveshare"
+      ]
+    }
+  },
+  "forwardPorts": [5432, 6379, 5672, 15672, 8080],
+  "portsAttributes": {
+    "5432": { "label": "PostgreSQL", "onAutoForward": "silent" },
+    "6379": { "label": "Redis", "onAutoForward": "silent" },
+    "5672": { "label": "RabbitMQ AMQP", "onAutoForward": "silent" },
+    "15672":{ "label": "RabbitMQ UI", "onAutoForward": "notify" },
+    "8080": { "label": "Adminer", "onAutoForward": "notify" }
+  }
+}

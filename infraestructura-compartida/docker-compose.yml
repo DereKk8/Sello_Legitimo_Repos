@@ -1,0 +1,106 @@
+# ─────────────────────────────────────────────────────────────
+# Sello Legítimo — Infraestructura de Desarrollo Compartida
+# Inicia todos los servicios de soporte con: docker compose up -d
+# ─────────────────────────────────────────────────────────────
+
+networks:
+  red-sello:
+    driver: bridge
+
+volumes:
+  datos-postgres:
+  datos-redis:
+  datos-rabbit:
+  cache-nuget:
+
+services:
+
+  workspace-dev:
+    image: mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+    container_name: sello-workspace-dev
+    command: sleep infinity
+    init: true
+    environment:
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+      ASPNETCORE_ENVIRONMENT: Development
+    volumes:
+      - ../:/workspaces:cached
+      - cache-nuget:/home/vscode/.nuget/packages
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - red-sello
+
+  postgresql:
+    image: postgres:16-alpine
+    container_name: sello-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USUARIO:-sello}
+      POSTGRES_PASSWORD: ${POSTGRES_CONTRASENA:-sello_dev_pass}
+      POSTGRES_DB: ${POSTGRES_BD:-sello_bd}
+    ports:
+      - "5432:5432"
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USUARIO:-sello} -d ${POSTGRES_BD:-sello_bd}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - red-sello
+
+  redis:
+    image: redis:7-alpine
+    container_name: sello-redis
+    restart: unless-stopped
+    command: redis-server --requirepass ${REDIS_CONTRASENA:-sello_redis_dev}
+    ports:
+      - "6379:6379"
+    volumes:
+      - datos-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_CONTRASENA:-sello_redis_dev}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - red-sello
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: sello-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USUARIO:-sello}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_CONTRASENA:-sello_rabbit_dev}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - datos-rabbit:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    networks:
+      - red-sello
+
+  adminer:
+    image: adminer:latest
+    container_name: sello-adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    networks:
+      - red-sello

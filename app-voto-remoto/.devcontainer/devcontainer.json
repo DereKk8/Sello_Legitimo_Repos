@@ -1,0 +1,48 @@
+{
+  "name": "Sello Legítimo — App Voto Remoto",
+  "dockerComposeFile": "../../infraestructura-compartida/docker-compose.yml",
+  "service": "workspace-dev",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "shutdownAction": "stopCompose",
+  "runServices": ["workspace-dev", "postgresql", "redis", "rabbitmq", "adminer"],
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "21",
+      "installMaven": true
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    },
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "8.0"
+    },
+    "ghcr.io/devcontainers/features/git:1": {}
+  },
+  "containerEnv": {
+    "DOTNET_USE_POLLING_FILE_WATCHER": "1",
+    "ASPNETCORE_ENVIRONMENT": "Development"
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-spring-boot",
+        "ms-dotnettools.csharp",
+        "ms-dotnettools.csdevkit",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-azuretools.vscode-docker"
+      ]
+    }
+  },
+  "forwardPorts": [8084, 3002, 5432, 6379, 5672, 8080],
+  "portsAttributes": {
+    "8084": { "label": "API Backend Remoto", "onAutoForward": "notify" },
+    "3002": { "label": "Interfaz Portal Ciudadano", "onAutoForward": "openBrowser" },
+    "5432": { "label": "PostgreSQL", "onAutoForward": "silent" },
+    "6379": { "label": "Redis", "onAutoForward": "silent" },
+    "5672": { "label": "RabbitMQ", "onAutoForward": "silent" },
+    "8080": { "label": "Adminer", "onAutoForward": "silent" }
+  }
+}
